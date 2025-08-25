@@ -8,12 +8,42 @@ const admin = require('firebase-admin');
 const { SignUp, Login, Token } = require('./models');
 const { wordgenerator, quiz_generator } = require('./wordGen');
 
-// Initialize Firebase
-const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
-admin.initializeApp({
-    credential: admin.credential.cert(serviceAccount)
-});
-const db = admin.firestore();
+// Initialize Firebase with proper handling of environment variables
+function initializeFirebase() {
+    try {
+        if (!process.env.FIREBASE_SERVICE_ACCOUNT) {
+            throw new Error('FIREBASE_SERVICE_ACCOUNT environment variable is not set');
+        }
+
+        // Parse the Firebase service account JSON
+        let serviceAccount;
+        try {
+            serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+        } catch (parseError) {
+            console.error('Failed to parse FIREBASE_SERVICE_ACCOUNT JSON:', parseError.message);
+            throw new Error('Invalid FIREBASE_SERVICE_ACCOUNT JSON format');
+        }
+
+        // Fix private key formatting if newlines are escaped
+        if (serviceAccount.private_key) {
+            // Replace escaped newlines with actual newlines
+            serviceAccount.private_key = serviceAccount.private_key.replace(/\\n/g, '\n');
+        }
+
+        // Initialize Firebase Admin
+        admin.initializeApp({
+            credential: admin.credential.cert(serviceAccount)
+        });
+
+        console.log('Firebase initialized successfully');
+        return admin.firestore();
+    } catch (error) {
+        console.error('Firebase initialization failed:', error.message);
+        throw error;
+    }
+}
+
+const db = initializeFirebase();
 const app = express();
 
 // Middleware
