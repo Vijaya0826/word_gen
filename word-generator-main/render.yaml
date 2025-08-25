@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: word-generator-backend
+    runtime: node
+    buildCommand: cd backend2-nodejs && npm install
+    startCommand: cd backend2-nodejs && npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: JWT_SECRET
+        generateValue: true
+      - key: GROQ_API_KEY
+        sync: false  # You'll set this manually
+      - key: FIREBASE_SERVICE_ACCOUNT
+        sync: false  # You'll set this manually
+
+  - type: web
+    name: word-generator-frontend
+    runtime: static
+    buildCommand: cd frontend/Word_Generator && npm install && npm run build
+    staticPublishPath: frontend/Word_Generator/dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: https://word-generator-backend.onrender.com
