@@ -33,7 +33,7 @@ async function wordgenerator(field) {
     `;
 
     const model = new ChatGroq({
-        model: "llama3-8b-8192",
+        model: "llama-3.1-8b-instant",
         apiKey: process.env.GROQ_API_KEY,
     });
 
@@ -76,7 +76,7 @@ async function quiz_generator(quiz_data) {
     }
 
     const model = new ChatGroq({
-        model: "llama3-8b-8192",
+        model: "llama-3.1-8b-instant",
         apiKey: process.env.GROQ_API_KEY,
     });
 
